@@ -1,0 +1,456 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Memoria Técnica Integral v3.0 — Pod Mínimo Viable (MVP)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Configuración exacta de impresión A4 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .doc-wrapper {
+        max-width: none !important;
+        padding: 0 !important;
+        gap: 0 !important;
+        display: block !important;
+      }
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        padding: 15mm 16mm !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+      }
+      .a4-sheet:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 antialiased pt-16 pb-12">
+
+  <!-- Barra de Herramientas Flotante -->
+  <header class="no-print fixed top-0 inset-x-0 z-50 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="bg-teal-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0">v3.0 MVP</span>
+      <span class="text-slate-100 text-sm font-semibold truncate">Memoria Técnica Integral — Pod Mínimo Viable</span>
+    </div>
+    <button onclick="window.print()" class="bg-gradient-to-r from-teal-600 to-sky-600 hover:from-teal-500 hover:to-sky-500 active:scale-95 transition text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl shadow-lg flex items-center gap-2 shrink-0 cursor-pointer">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/>
+      </svg>
+      <span>Guardar en PDF</span>
+    </button>
+  </header>
+
+  <!-- Contenedor de Hojas A4 -->
+  <main class="doc-wrapper max-w-4xl mx-auto px-3 sm:px-6 flex flex-col gap-6">
+
+    <!-- ==================== PÁGINA 1: PORTADA ==================== -->
+    <section class="a4-sheet bg-gradient-to-br from-slate-950 via-teal-950 to-slate-900 text-slate-100 rounded-2xl p-6 sm:p-12 shadow-2xl flex flex-col justify-between min-h-[540px]">
+      <div>
+        <div class="inline-block border border-teal-400/40 bg-teal-950/60 text-teal-300 font-mono-tech text-xs px-3 py-1.5 rounded-md uppercase tracking-wider mb-6">
+          Anteproyecto de Ingeniería &amp; Arquitectura · Ed. 2026
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight mb-5">
+          POD MÍNIMO VIABLE (MVP)<br>
+          <span class="text-teal-300">HÁBITAT BIOMIMÉTICO RESILIENTE</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-lg leading-relaxed max-w-2xl mb-8">
+          Memoria Técnica Integral de arquitectura troncocónica aterrazada de 12 niveles bajo envolvente de ETFE presurizado, autosuficiencia energético-hídrica gestionada por IA y cumplimiento normativo extremo para infraestructuras multigeneracionales.
+        </p>
+
+        <!-- Cuadrícula de Métricas Clave -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-6 border-t border-white/15">
+          <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Configuración Base (1 Pod)</div>
+            <div class="font-mono-tech text-lg sm:text-xl font-bold text-teal-300">12 Niveles · Ø 105 m</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Capacidad Habitacional</div>
+            <div class="font-mono-tech text-lg sm:text-xl font-bold text-teal-300">195 Viv. / 517 Plazas</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Superficie Verde Interior</div>
+            <div class="font-mono-tech text-lg sm:text-xl font-bold text-teal-300">&gt; 16.400 m² / Pod</div>
+          </div>
+          <div class="bg-white/5 border border-white/10 rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Horizonte de Durabilidad</div>
+            <div class="font-mono-tech text-lg sm:text-xl font-bold text-teal-300">&gt; 200 Años (UHPFRC)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-5 mt-8 border-t border-white/15 flex items-center justify-between text-xs text-slate-400">
+        <span>Documento Maestro v3.0 · Revisión Técnica Integral</span>
+        <span class="font-mono-tech font-bold text-teal-300">Página 1 de 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 2: ÍNDICE GENERAL ==================== -->
+    <section id="indice" class="a4-sheet bg-white rounded-2xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b-2 border-teal-700 pb-2 mb-6 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <span>Memoria Técnica v3.0 · Pod Mínimo Viable</span>
+          <span class="text-teal-700">Índice General</span>
+        </div>
+
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 pb-3 mb-4 border-b border-slate-200 flex items-center gap-3">
+          <span class="bg-teal-700 text-white font-mono-tech text-sm px-2.5 py-1 rounded">00</span>
+          <span>Índice General de Contenidos</span>
+        </h2>
+
+        <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+          Este expediente consolidado recoge la definición geométrica, estructural, energética, climática y normativa del <strong>Pod Mínimo Viable (MVP)</strong>, concebido como módulo estandarizado desplegable de forma autónoma o en red tangente de 4 biomas (Roca, Arena, Lago y Mar).
+        </p>
+
+        <nav class="divide-y divide-dashed divide-slate-300">
+          <a href="#sec-1" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">01.</strong> Geometría Troncocónica Aterrazada y Programa Arquitectónico</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 3</span>
+          </a>
+          <a href="#sec-2" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">02.</strong> Balance Energético, Girasol Fotovoltaico Móvil y Ciclo Hídrico</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 4</span>
+          </a>
+          <a href="#sec-3" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">03.</strong> Materiales Avanzados de Construcción e Industrialización Modular</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 4</span>
+          </a>
+          <a href="#sec-4" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">04.</strong> Ingeniería Contra Incendios (Euroclase A1) y Evacuación Universal</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 5</span>
+          </a>
+          <a href="#sec-5" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">05.</strong> Ingeniería Antisísmica (Men-Shin) y Cimentación Adaptativa por Bioma</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 5</span>
+          </a>
+          <a href="#sec-6" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">06.</strong> Climatología Extrema: Nieve, Hielo y Temperaturas Bajo Cero</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 6</span>
+          </a>
+          <a href="#sec-7" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">07.</strong> Ingeniería Acústica de Máxima Exigencia y Balizamiento OACI / IALA</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 6</span>
+          </a>
+          <a href="#sec-8" class="py-3 flex items-baseline justify-between gap-4 hover:text-teal-700 transition group">
+            <span class="text-sm sm:text-base font-medium text-slate-800 group-hover:text-teal-700"><strong class="font-bold text-slate-950">08.</strong> Telecomunicaciones Blindadas (FTTR, Li-Fi, RFoG), Rayos y Residuo Cero</span>
+            <span class="font-mono-tech text-xs sm:text-sm font-bold text-teal-700 shrink-0">Pág. 7</span>
+          </a>
+        </nav>
+
+        <div class="mt-6 bg-teal-50 border-l-4 border-teal-700 rounded-r-xl p-4 text-xs sm:text-sm text-slate-700">
+          <div class="font-bold text-teal-800 mb-1">Síntesis de Viabilidad y Referentes Mundiales</div>
+          El Pod Mínimo Viable unifica en un edificio residencial cotidiano tecnologías probadas en infraestructuras críticas mundiales: envolventes de ETFE y cascadas interiores climatizadas (<em>Jewel Changi</em>), iluminación conectada y balance energético positivo (<em>The Edge</em>), cierre cerrado de ciclos vitales (<em>Biosfera 2 / ISS</em>) y aislamiento sísmico de base (<em>estándar japonés Men-Shin</em>).
+        </div>
+      </div>
+
+      <div class="pt-3 mt-6 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Pod Mínimo Viable (MVP) · Documento Técnico</span>
+        <span class="font-mono-tech font-bold text-teal-700">Página 2 de 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 3: SECCIÓN 01 ==================== -->
+    <section id="sec-1" class="a4-sheet bg-white rounded-2xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b-2 border-teal-700 pb-2 mb-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <span>Memoria Técnica v3.0 · Pod Mínimo Viable</span>
+          <span class="text-teal-700">01 · Geometría y Programa</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">01</span>
+          <span>Geometría Troncocónica Aterrazada y Programa Arquitectónico</span>
+        </h2>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-4 leading-relaxed">
+          El edificio adopta una geometría cónica escalonada uniforme desde la cota <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono-tech text-xs">0,0 m</code> hasta la cota <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono-tech text-xs">+35,2 m</code> (con bóveda cenital hasta <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono-tech text-xs">+48,5 m</code>). Mediante un retranqueo radial constante de <strong>-2,15 m por planta</strong>, todos los anillos —incluidos los tres niveles inferiores de garaje— disfrutan de <strong>cinturones ajardinados de 4,0 m completamente a cielo abierto</strong> bajo la luz cenital directa de la cúpula de ETFE.
+        </p>
+
+        <h3 class="text-sm font-bold text-teal-800 mb-2">1.1 Cuadro de Superficies y Capacidades por Pod</h3>
+        <div class="overflow-x-auto border border-slate-200 rounded-xl mb-4">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2.5 font-semibold">Nivel / Cota (Y)</th>
+                <th class="p-2.5 font-semibold">Uso Principal</th>
+                <th class="p-2.5 font-semibold">Radio Ext.</th>
+                <th class="p-2.5 font-semibold">Sup. Útil</th>
+                <th class="p-2.5 font-semibold">Capacidad / Dotación</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">Nivel 0 (0,0 m)</td>
+                <td class="p-2.5">Garaje + Jardín 4 m + Salida Vial</td>
+                <td class="p-2.5 font-mono-tech">49,80 m</td>
+                <td class="p-2.5 font-mono-tech">~5.650 m²</td>
+                <td class="p-2.5"><strong>188 plazas</strong> (a 30 m²/plaza con viales)</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-2.5 font-semibold text-slate-900">Nivel 1 (+3,2 m)</td>
+                <td class="p-2.5">Garaje + Jardín 4 m + Salida Vial</td>
+                <td class="p-2.5 font-mono-tech">47,65 m</td>
+                <td class="p-2.5 font-mono-tech">~5.120 m²</td>
+                <td class="p-2.5"><strong>170 plazas</strong> + recarga rápida EV</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">Nivel 2 (+6,4 m)</td>
+                <td class="p-2.5">Garaje + Jardín 4 m + Logística</td>
+                <td class="p-2.5 font-mono-tech">45,50 m</td>
+                <td class="p-2.5 font-mono-tech">~4.770 m²</td>
+                <td class="p-2.5"><strong>159 plazas</strong> + micromovilidad</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-2.5 font-semibold text-slate-900">Niveles 3–11 (+9,6 a +35,2 m)</td>
+                <td class="p-2.5">9 Anillos Residenciales Modulares</td>
+                <td class="p-2.5 font-mono-tech">43,35 → 26,15 m</td>
+                <td class="p-2.5 font-mono-tech">~11.700 m²</td>
+                <td class="p-2.5"><strong>195 viviendas</strong> estándar de 60 m²</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="text-sm font-bold text-teal-800 mb-2">1.2 Distribución Espacial, Accesibilidad y Óptica Activa</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+          <li><strong>Ratio de Estacionamiento Excedentario (2,65 plazas/vivienda):</strong> Las 517 plazas totales garantizan 2 plazas privadas por vivienda (390 plazas) más un excedente de <strong>127 plazas</strong> destinadas a visitas, personal técnico externo y flotas compartidas.</li>
+          <li><strong>Corredores Radiales Ajardinados de 2,0 m:</strong> Separan cada módulo habitacional de 60 m², actuando como conexión transversal entre la rampa interior y el jardín perimetral, junta acústica y cortafuegos húmedo.</li>
+          <li><strong>Rampa-Bulevar Helicoidal Continua (8,0 m de ancho):</strong> Conecta todos los niveles sin un solo escalón, permitiendo la circulación fluida de peatones, sillas de ruedas, vehículos ligeros de servicio y robots autónomos de limpieza.</li>
+          <li><strong>Revestimientos Reflectantes y Mástil Prismático Central:</strong> Techos comunes y paramentos incorporan films especulares (&gt;92 % reflectividad) que, junto con la óptica activa guiada por IA y el mástil hidráulico central, multiplican la luz natural en días nublados y climatizan el atrio mediante pulverización laminar sobre el estanque central (Ø 28 m).</li>
+        </ul>
+      </div>
+
+      <div class="pt-3 mt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Pod Mínimo Viable (MVP) · Documento Técnico</span>
+        <span class="font-mono-tech font-bold text-teal-700">Página 3 de 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 4: SECCIONES 02 Y 03 ==================== -->
+    <section id="sec-2" class="a4-sheet bg-white rounded-2xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b-2 border-teal-700 pb-2 mb-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <span>Memoria Técnica v3.0 · Pod Mínimo Viable</span>
+          <span class="text-teal-700">02 · Energía y Agua | 03 · Materiales</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">02</span>
+          <span>Balance Energético, Girasol FV Móvil y Ciclo Hídrico</span>
+        </h2>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+          En lugar de cubrir la bóveda con paneles opacos fijos, el Pod incorpora un <strong>Girasol Fotovoltaico Móvil</strong>: una vela articulada de 2.400 m² de paneles bifaciales de alta eficiencia (&gt;23 %) que se desliza sobre raíles en los nervios de la cúpula siguiendo el arco solar mediante IA. Esto eleva la captación un 35 % y deja despejada la bóveda para la iluminación cenital.
+        </p>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl mb-5">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-900 text-white">
+                <th class="p-2.5 font-semibold">Recurso / Sistema</th>
+                <th class="p-2.5 font-semibold">Generación / Captación Anual</th>
+                <th class="p-2.5 font-semibold">Demanda Total (Climatización incl.)</th>
+                <th class="p-2.5 font-semibold">Balance Neto por Pod</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">Electricidad (Clima Soleado)</td>
+                <td class="p-2.5 font-mono-tech">1.150.000 kWh/año (600 kWp)</td>
+                <td class="p-2.5 font-mono-tech">630.000 kWh/año (COP 4,5)</td>
+                <td class="p-2.5 text-teal-800 font-bold">+520.000 kWh/año (Excedente)</td>
+              </tr>
+              <tr class="bg-slate-50">
+                <td class="p-2.5 font-semibold text-slate-900">Electricidad (Clima Nublado)</td>
+                <td class="p-2.5 font-mono-tech">660.000 kWh/año</td>
+                <td class="p-2.5 font-mono-tech">650.000 kWh/año</td>
+                <td class="p-2.5 text-teal-800 font-bold">Autosuficiencia 100 % (con baterías)</td>
+              </tr>
+              <tr>
+                <td class="p-2.5 font-semibold text-slate-900">Agua (Lluvia + Condensación)</td>
+                <td class="p-2.5 font-mono-tech">6.900 m³/año + reciclaje 92 %</td>
+                <td class="p-2.5 font-mono-tech">11.500 m³/año (65 L/pers./día)</td>
+                <td class="p-2.5 text-teal-800 font-bold">Autosuficiente / Red con Pod Mar</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 id="sec-3" class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">03</span>
+          <span>Materiales Avanzados e Industrialización Modular</span>
+        </h2>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+          Para alcanzar una vida útil superior a <strong>200 años</strong> en cualquier ambiente (incluida niebla salina marina) con el mínimo peso estructural, se descarta el hormigón armado convencional en favor de composites avanzados ensamblados en seco:
+        </p>
+
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700">
+          <li><strong>Estructura Portante (UHPFRC + Acero Inoxidable Dúplex EN 1.4462):</strong> Anillos escalonados prefabricados en <em>Hormigón de Ultra Alto Rendimiento Reforzado con Fibras</em> (3x resistencia a compresión, 60 % más ligero e impermeable) sobre pilares tubulares de acero inoxidable dúplex anticorrosión.</li>
+          <li><strong>Forjados y Tabiquería Móvil (Fibra de Basalto + Aerogel de Sílice):</strong> Cápsulas residenciales y muros deslizantes modulares (paso de 1,5 m) en composite de fibra de basalto volcánico (incombustible &gt;1.000 °C) con núcleo aislante de aerogel de sílice.</li>
+          <li><strong>Bóveda Transparente (ETFE Multicapa Low-E + Nervios Titanio-Aluminio):</strong> Cojines presurizados de etileno-tetrafluoroetileno de 5 capas con recubrimiento bajo emisivo, autolimpiables y con un peso inferior al 1 % del vidrio equivalente.</li>
+        </ul>
+      </div>
+
+      <div class="pt-3 mt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Pod Mínimo Viable (MVP) · Documento Técnico</span>
+        <span class="font-mono-tech font-bold text-teal-700">Página 4 de 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 5: SECCIONES 04 Y 05 ==================== -->
+    <section id="sec-4" class="a4-sheet bg-white rounded-2xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b-2 border-teal-700 pb-2 mb-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <span>Memoria Técnica v3.0 · Pod Mínimo Viable</span>
+          <span class="text-teal-700">04 · Contra Incendios | 05 · Antisísmica</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">04</span>
+          <span>Ingeniería Contra Incendios (Euroclase A1) y Evacuación</span>
+        </h2>
+
+        <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm text-slate-700 mb-6">
+          <li><strong>Incombustibilidad Integral (Euroclase A1 / A2-s1,d0):</strong> Todos los films reflectantes, paneles microperforados y cerramientos están certificados con cero emisión de humos tóxicos y cero caída de gotas inflamadas.</li>
+          <li><strong>Extinción por Agua Nebulizada a Alta Presión (Water Mist):</strong> Los tres niveles de garaje incorporan redes de niebla fina alimentadas por el estanque central, diseñadas para sofocar incendios térmicos de baterías de litio en vehículos eléctricos sin inundar las plantas.</li>
+          <li><strong>Extracción Cenital Natural de Humos (SCTEH):</strong> Ante detección térmica, la IA abre las compuertas superiores de la cúpula de ETFE; el efecto chimenea del atrio succiona el humo verticalmente, manteniendo la capa libre de humos por encima de 2,5 m en toda la rampa.</li>
+          <li><strong>Sectorización EI-120 y Evacuación Universal (&lt; 4 min):</strong> Los pasillos radiales ajardinados de 2 m operan como cortafuegos húmedos entre viviendas. La rampa continua de 8 m y las salidas viales directas de los garajes permiten evacuar el edificio completo sin escaleras ni ascensores en menos de 4 minutos.</li>
+        </ul>
+
+        <h2 id="sec-5" class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">05</span>
+          <span>Ingeniería Antisísmica (Men-Shin) y Cimentación por Bioma</span>
+        </h2>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+          La geometría troncocónica de base ancha (Ø 105 m) y centro de gravedad bajo se combina con sistemas de aislamiento sísmico de grado crítico (<strong>Eurocódigo 8 / Estándar Japonés Men-Shin</strong>) para garantizar continuidad operativa inmediata tras sismos severos (&gt; 8,5 M<sub>w</sub>):
+        </p>
+
+        <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm text-slate-700">
+          <li><strong>Aislamiento Sísmico de Base:</strong> Interposición de aisladores elastoméricos de núcleo de plomo (LRB) y péndulos de fricción triple entre la cimentación y la cota 0,0 m, reduciendo hasta un 80 % las aceleraciones horizontales transmitidas.</li>
+          <li><strong>Amortiguador de Masa Líquida (TMD):</strong> La masa hídrica del estanque central junto con el mástil telescópico actúa como contrapeso dinámico frente a oscilaciones sísmicas o rachas huracanadas.</li>
+          <li><strong>Cimentación Específica por Bioma:</strong> Micropilotes anclados en <em>Roca</em>; losa celular compensada en <em>Arena</em>; pilotes lacustres disipadores en <em>Lago</em>; y cajones semisumergibles con lastre activo controlado por IA en <em>Mar</em> (anulando el movimiento del oleaje).</li>
+        </ul>
+      </div>
+
+      <div class="pt-3 mt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Pod Mínimo Viable (MVP) · Documento Técnico</span>
+        <span class="font-mono-tech font-bold text-teal-700">Página 5 de 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 6: SECCIONES 06 Y 07 ==================== -->
+    <section id="sec-6" class="a4-sheet bg-white rounded-2xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b-2 border-teal-700 pb-2 mb-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <span>Memoria Técnica v3.0 · Pod Mínimo Viable</span>
+          <span class="text-teal-700">06 · Climas Extremos | 07 · Acústica y Balizamiento</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">06</span>
+          <span>Climatología Extrema: Nieve, Hielo y Bajo Cero</span>
+        </h2>
+
+        <p class="text-xs sm:text-sm text-slate-700 mb-3 leading-relaxed">
+          Calculado conforme a <strong>Eurocódigo 1 (EN 1991-1-3)</strong>, <strong>ASCE 7-22</strong> y la <strong>Guía Europea TensiNet</strong> para soportar nevadas severas y temperaturas exteriores de hasta <strong>-30 °C</strong>:
+        </p>
+
+        <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm text-slate-700 mb-6">
+          <li><strong>Cojines ETFE de 5 Capas con Presurización Dinámica:</strong> Alcanzan un aislamiento equivalente a triple acristalamiento (R ≈ 4,8). Ante alerta de nevada, la IA eleva la presión interna de 250 Pa a 750 Pa para maximizar la rigidez estructural de la membrana.</li>
+          <li><strong>Deshielo Activo por Aire Recuperado:</strong> Los soplantes inyectan aire templado procedente de la recuperación térmica de las bombas de calor dentro de las cámaras de ETFE, manteniendo la piel exterior por encima de 0 °C para que la nieve resbale limpia gracias a la baja fricción del fluoropolímero.</li>
+          <li><strong>Canalones Perimetrales Calefactados y Raíles Térmicos:</strong> El perímetro base recoge y funde la nieve deslizada incorporándola al estanque central, mientras los carriles del girasol FV cuentan con trazado calefactor por inducción y la cimentación se sitúa bajo la cota de helada.</li>
+        </ul>
+
+        <h2 id="sec-7" class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">07</span>
+          <span>Acústica Extrema y Balizamiento Aeronáutico / Marítimo</span>
+        </h2>
+
+        <ul class="list-disc pl-5 space-y-2 text-xs sm:text-sm text-slate-700">
+          <li><strong>Aislamiento Acústico Clase III (DIN 4109 / VDI 4100 — R'<sub>w</sub> ≥ 58 dB, L'<sub>n,w</sub> ≤ 44 dB):</strong> Los films reflectantes están microperforados con cámara absorbente posterior de lana mineral y aerogel, eliminando la reverberación del atrio abovedado. Cada vivienda descansa sobre elastómeros antivibratorios, y el estanque aporta enmascaramiento biofónico constante (38–42 dB(A)).</li>
+          <li><strong>Balizamiento de Obstáculos Inmóviles (OACI Anexo 14 / EASA / IALA):</strong> Corona del mástil (+48,5 m) y nodos cenitales equipados con balizas LED rojas sincronizadas por GPS; iluminación rasante apantallada en los nervios (cumplimiento <em>Dark Sky</em> sin contaminación lumínica); y balizamiento marítimo IALA con reflectores de radar en el Pod Mar.</li>
+        </ul>
+      </div>
+
+      <div class="pt-3 mt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Pod Mínimo Viable (MVP) · Documento Técnico</span>
+        <span class="font-mono-tech font-bold text-teal-700">Página 6 de 7</span>
+      </div>
+    </section>
+
+    <!-- ==================== PÁGINA 7: SECCIÓN 08 ==================== -->
+    <section id="sec-8" class="a4-sheet bg-white rounded-2xl p-6 sm:p-10 shadow-xl flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between border-b-2 border-teal-700 pb-2 mb-5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <span>Memoria Técnica v3.0 · Pod Mínimo Viable</span>
+          <span class="text-teal-700">08 · Datos, Rayos y Residuo Cero</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 pb-2 mb-3 border-b border-slate-200 flex items-center gap-2.5">
+          <span class="bg-teal-700 text-white font-mono-tech text-xs px-2 py-1 rounded">08</span>
+          <span>Telecomunicaciones Blindadas, Rayos y Residuo Cero</span>
+        </h2>
+
+        <h3 class="text-sm font-bold text-teal-800 mb-2">8.1 Datos Ópticos, Radio/TV por Fibra y Ciberseguridad (NIS2 / Baubiologie)</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 mb-5">
+          <li><strong>Jaula de Faraday Controlada + FTTR + Li-Fi:</strong> La envolvente reflectante atenúa entre -40 y -60 dB la radiación electromagnética exterior. En el interior, cada estancia recibe fibra óptica directa (<em>Fiber to the Room</em>) combinada con conectividad óptica <strong>Li-Fi</strong> modulada en la iluminación LED (cero emisiones de radiofrecuencia doméstica).</li>
+          <li><strong>Radio y Televisión por Fibra (RFoG) y Red Crítica TETRA:</strong> Antenas receptoras de TDT (DVB-T2), DAB+ y FM en la cúspide distribuyen la señal por fibra óptica hasta cada vivienda. Un sistema pasivo de cable radiante (DAS) garantiza cobertura crítica TETRA para bomberos y emergencias en garajes y atrio.</li>
+          <li><strong>Soberanía de Datos y Red Crítica Air-Gapped:</strong> La IA del edificio opera en servidores locales redundantes (<em>Edge AI</em>) sin nube externa, físicamente aislados de la red doméstica de los vecinos y con sensores LiDAR/térmicos anonimizados por hardware.</li>
+        </ul>
+
+        <h3 class="text-sm font-bold text-teal-800 mb-2">8.2 Protección Contra Rayos (IEC 62305 Nivel I) y Economía Circular</h3>
+        <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-slate-700 mb-5">
+          <li><strong>Protección Integral contra Descargas Atmosféricas (99 % Eficiencia):</strong> La estructura metálica de la cúpula y el mástil forman una jaula de Faraday equipontencial con captadores de cebado capaces de derivar descargas de hasta 200 kA hacia la red de tierras profundas/sumergidas, protegida con descargadores SPD Tipo 1+2+3 en cascada.</li>
+          <li><strong>Gestión Neumática de Residuos Urbanos (Residuo Cero):</strong> Compuertas de 5 fracciones en los pasillos de 2 m aspiran los residuos silenciosamente hacia una central óptica subterránea. La fracción orgánica y las podas de los 16.400 m² de jardines se procesan en biorreactores sin olores para producir biogás de respaldo y humus/biochar que nutre de nuevo las jardineras.</li>
+        </ul>
+
+        <div class="bg-teal-50 border-l-4 border-teal-700 rounded-r-xl p-4 text-xs sm:text-sm text-slate-700">
+          <div class="font-bold text-teal-800 mb-1">Cierre de Expediente Técnico — Versión 3.0</div>
+          Documento preparado para revisión por estudios de arquitectura, ingeniería estructural e inversores de infraestructuras sostenibles. Totalmente sincronizado con la simulación interactiva 3D (<code class="bg-white px-1.5 py-0.5 rounded font-mono-tech text-xs">index.html</code>).
+        </div>
+      </div>
+
+      <div class="pt-3 mt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Pod Mínimo Viable (MVP) · Documento Técnico</span>
+        <span class="font-mono-tech font-bold text-teal-700">Página 7 de 7</span>
+      </div>
+    </section>
+
+  </main>
+
+</body>
+</html>
+```
