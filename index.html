@@ -1,0 +1,1228 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Biomimetic Pod Habitat Network — Terrazas Continuas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050914; }
+    #canvas-container { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .glass-panel {
+      background: rgba(10, 16, 30, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+    }
+    .pod-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+      z-index: 5;
+    }
+    /* Custom scrollbar for drawer */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 4px; }
+  </style>
+</head>
+<body class="text-slate-100 select-none">
+
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Floating Smart 3D Labels Container -->
+  <div id="labels-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+  <!-- Top Compact Header -->
+  <header class="fixed top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-xl pointer-events-auto max-w-[74%] sm:max-w-none">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+      <div class="truncate">
+        <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white truncate">Biomimetic Pod Habitat Network</h1>
+        <p class="text-[10px] text-slate-400 hidden sm:block">12 Niveles (3 Garajes + 9 Viviendas) • Pasillos 2m • Girasol FV Móvil</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <button id="btn-metrics-top" class="glass-panel hover:bg-sky-500/25 active:scale-95 transition rounded-2xl px-3 py-2 text-xs font-semibold text-sky-300 border border-sky-500/30 flex items-center gap-1.5 shadow-lg">
+        <span>📊</span><span class="hidden sm:inline">Métricas</span>
+      </button>
+      <button id="btn-walk-top" class="glass-panel hover:bg-emerald-500/25 active:scale-95 transition rounded-2xl px-3 py-2 text-xs font-semibold text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 shadow-lg">
+        <span>🚶</span><span>Paseo</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Desktop / Tablet Quick Biome & Control Pill Bar (Hidden on small mobile, replaced by bottom bar) -->
+  <div class="hidden md:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-2xl p-1.5 items-center gap-1.5 shadow-2xl">
+    <button data-biome="all" class="biome-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-500 text-slate-950 transition">Todos (Red 4 Biomas)</button>
+    <button data-biome="roca" class="biome-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition">1. Roca</button>
+    <button data-biome="arena" class="biome-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition">2. Arena</button>
+    <button data-biome="lago" class="biome-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition">3. Lago</button>
+    <button data-biome="mar" class="biome-btn px-3.5 py-2 rounded-xl text-xs font-medium text-slate-200 hover:bg-slate-800/80 transition">4. Mar</button>
+    <div class="w-px h-5 bg-slate-700 mx-1"></div>
+    <button id="btn-toggle-drawer-desktop" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-500/90 hover:bg-indigo-500 text-white flex items-center gap-1.5 transition">
+      <span>⚙️</span><span>Controles</span>
+    </button>
+  </div>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <div class="flex md:hidden fixed bottom-3 left-3 right-3 z-20 glass-panel rounded-2xl p-1.5 items-center justify-between gap-1 shadow-2xl">
+    <button data-biome="all" class="biome-btn flex-1 py-2 rounded-xl text-[11px] font-semibold bg-sky-500 text-slate-950 transition">Todos</button>
+    <button data-biome="roca" class="biome-btn flex-1 py-2 rounded-xl text-[11px] font-medium text-slate-200 transition">Roca</button>
+    <button data-biome="arena" class="biome-btn flex-1 py-2 rounded-xl text-[11px] font-medium text-slate-200 transition">Arena</button>
+    <button data-biome="lago" class="biome-btn flex-1 py-2 rounded-xl text-[11px] font-medium text-slate-200 transition">Lago</button>
+    <button data-biome="mar" class="biome-btn flex-1 py-2 rounded-xl text-[11px] font-medium text-slate-200 transition">Mar</button>
+    <button id="btn-toggle-drawer-mobile" class="px-3 py-2 rounded-xl text-[11px] font-semibold bg-indigo-500 text-white flex items-center gap-1 shrink-0">
+      <span>⚙️</span><span>Controles</span>
+    </button>
+  </div>
+
+  <!-- Walk Mode Joypad Overlay (Visible only in First-Person Walk Mode) -->
+  <div id="walk-hud" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-2xl px-4 py-2.5 flex items-center gap-3 shadow-2xl">
+    <span id="walk-level-tag" class="text-xs text-emerald-300 font-medium">Paseo: Nivel 3 (Garaje +6.4m)</span>
+    <div class="flex items-center gap-1.5">
+      <button id="walk-down" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">▼ Bajar</button>
+      <button id="walk-up" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold">▲ Subir</button>
+      <button id="walk-exit" class="px-2.5 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-xs font-semibold text-white">Salir</button>
+    </div>
+  </div>
+
+  <!-- Metrics Summary Modal / Card -->
+  <div id="metrics-modal" class="hidden fixed top-16 left-3 right-3 sm:left-auto sm:right-4 sm:w-96 glass-panel rounded-2xl p-4 z-30 shadow-2xl border border-sky-500/30">
+    <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-700/60">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">📊 Capacidades & Métricas (Base Ampliada)</h3>
+      <button id="btn-close-metrics" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">✕</button>
+    </div>
+    <div class="grid grid-cols-2 gap-2 text-[11px]">
+      <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800">
+        <span class="text-slate-400 block">Viviendas (60 m² útiles)</span>
+        <strong class="text-sm text-white">~195 / Pod</strong>
+        <span class="text-[10px] text-emerald-400 block">~780 en Red (11.700 m²/Pod)</span>
+      </div>
+      <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800">
+        <span class="text-slate-400 block">Plazas Garaje (3 Niveles)</span>
+        <strong class="text-sm text-white">~517 / Pod</strong>
+        <span class="text-[10px] text-sky-400 block">~2.068 en Red (0m, +3.2m, +6.4m)</span>
+      </div>
+      <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 col-span-2">
+        <div class="flex justify-between items-center">
+          <span class="text-slate-400">Ratio Estacionamiento Garantizado:</span>
+          <span class="text-amber-300 font-bold">2,65 plazas / vivienda</span>
+        </div>
+        <p class="text-[10px] text-slate-300 mt-1">
+          • <strong>390 plazas privadas</strong> (mínimo estricto 2 plazas/vivienda)<br/>
+          • <strong>~127 plazas excedente/Pod</strong> (~508 en red) para visitas, personal externo y logística
+        </p>
+      </div>
+      <div class="bg-slate-900/80 rounded-xl p-2.5 border border-slate-800 col-span-2">
+        <span class="text-slate-400 block">Espacio Libre, Pasillos 2m & Cinturones 4m:</span>
+        <strong class="text-sm text-emerald-300">~16.400 m² / Pod (~65.600 m² en Red)</strong>
+        <span class="text-[10px] text-slate-300 block mt-0.5">Incluye 12 terrazas jardín 4m a cielo abierto, pasillos radiales de 2m entre viviendas, rampa 8m sin escalones y lago central.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collapsible Bottom/Side Control Drawer -->
+  <aside id="control-drawer" class="hidden fixed bottom-16 md:bottom-20 right-3 left-3 md:left-auto md:w-80 max-h-[68vh] overflow-y-auto glass-panel rounded-2xl p-4 z-30 shadow-2xl border border-slate-700/60">
+    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-slate-700/60">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-sky-300">Sistemas Bioclimáticos & IA</h2>
+      <button id="btn-close-drawer" class="w-7 h-7 rounded-xl bg-slate-800/90 hover:bg-slate-700 flex items-center justify-center text-slate-300 text-xs">✕</button>
+    </div>
+
+    <div class="space-y-4 text-xs">
+      <!-- Solar Tracker Slider (Mobile PV Canopy) -->
+      <div class="bg-slate-900/80 rounded-xl p-2.5 border border-amber-500/25">
+        <div class="flex justify-between items-center mb-1">
+          <label for="slider-sun" class="text-amber-300 font-semibold">☀️ Girasol FV Móvil (Hora Solar)</label>
+          <span id="sun-val" class="text-white font-bold">13:30 (Auto IA)</span>
+        </div>
+        <input id="slider-sun" type="range" min="6" max="19" step="0.5" value="13.5" class="w-full accent-amber-400 cursor-pointer" />
+        <label class="flex items-center justify-between cursor-pointer mt-1.5 text-[11px] text-slate-300">
+          <span>Seguimiento solar automático por IA</span>
+          <input id="toggle-sun-auto" type="checkbox" checked class="w-3.5 h-3.5 accent-amber-400 rounded" />
+        </label>
+      </div>
+
+      <!-- Lighting Atmosphere -->
+      <div>
+        <label class="block text-slate-300 font-semibold mb-1.5">Atmósfera & Óptica Solar</label>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button data-light="night" class="light-btn py-2 px-2.5 rounded-xl bg-indigo-500 text-white font-semibold text-left">🌙 Noche LED</button>
+          <button data-light="cloudy" class="light-btn py-2 px-2.5 rounded-xl bg-slate-800/80 text-slate-200 hover:bg-slate-700 text-left">☁️ Cielo Nublado IA</button>
+          <button data-light="day" class="light-btn py-2 px-2.5 rounded-xl bg-slate-800/80 text-slate-200 hover:bg-slate-700 text-left">☀️ Día Solar</button>
+          <button data-light="sunset" class="light-btn py-2 px-2.5 rounded-xl bg-slate-800/80 text-slate-200 hover:bg-slate-700 text-left">🌅 Atardecer</button>
+        </div>
+      </div>
+
+      <!-- LED Palette -->
+      <div>
+        <label class="block text-slate-300 font-semibold mb-1.5">Paleta LED Estructural (Suelo ↕ Techo)</label>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button data-palette="biomes" class="palette-btn py-1.5 px-2 rounded-xl bg-sky-500 text-slate-950 font-semibold">4 Biomas</button>
+          <button data-palette="aurora" class="palette-btn py-1.5 px-2 rounded-xl bg-slate-800/80 text-slate-200 hover:bg-slate-700">Aurora</button>
+          <button data-palette="warm" class="palette-btn py-1.5 px-2 rounded-xl bg-slate-800/80 text-slate-200 hover:bg-slate-700">Ámbar</button>
+        </div>
+      </div>
+
+      <!-- Polychromatic Sliding Walls -->
+      <div>
+        <div class="flex justify-between items-center mb-1">
+          <label for="slider-walls" class="text-slate-300 font-semibold">Muros Policromáticos (1.2–1.5m)</label>
+          <span id="walls-val" class="text-sky-400 font-bold">55% Abierto</span>
+        </div>
+        <input id="slider-walls" type="range" min="0" max="100" value="55" class="w-full accent-sky-400 cursor-pointer" />
+      </div>
+
+      <!-- Toggles -->
+      <div class="space-y-2 pt-1 border-t border-slate-700/60">
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-slate-200">Haces Ópticos IA (Cúpula → Garajes)</span>
+          <input id="toggle-rays" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-slate-200">Envolvente ETFE Translúcida</span>
+          <input id="toggle-dome" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-slate-200">Malla LED Estructural</span>
+          <input id="toggle-led" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer py-1">
+          <span class="text-slate-200">Etiquetas de Biomas y Cotas</span>
+          <input id="toggle-labels" type="checkbox" checked class="w-4 h-4 accent-sky-400 rounded" />
+        </label>
+      </div>
+
+      <!-- Quick Info Card -->
+      <div class="rounded-xl bg-slate-900/90 border border-slate-700/60 p-2.5 text-[11px] text-slate-300 leading-relaxed">
+        <strong class="text-emerald-300 block mb-0.5">12 Niveles Escalonados + Pasillos 2m:</strong>
+        3 niveles de garaje espejados (0.0m, +3.2m, +6.4m) con ~517 plazas/Pod (ratio 2,65/vivienda) + 9 niveles de viviendas separadas por pasillos radiales ajardinados de 2m y cinturón exterior de 4m bajo cúpula transparente con vela FV móvil.
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    window.onload = function () {
+      // =========================================================================
+      // 1. RENDERER, SCENE, CAMERA & CONTROLS SETUP
+      // =========================================================================
+      const container = document.getElementById('canvas-container');
+      const isMobile = window.innerWidth < 768;
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: !isMobile,
+        powerPreference: 'high-performance'
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x050914);
+      scene.fog = new THREE.FogExp2(0x050914, 0.0013);
+
+      const camera = new THREE.PerspectiveCamera(isMobile ? 54 : 46, window.innerWidth / window.innerHeight, 0.5, 1500);
+      camera.position.set(0, 125, isMobile ? 360 : 295);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.06;
+      controls.maxPolarAngle = Math.PI * 0.485;
+      controls.minDistance = 18;
+      controls.maxDistance = 580;
+      controls.target.set(0, 19, 0);
+
+      // =========================================================================
+      // 2. LIGHTING RIG (AMBIENT, DIRECTIONAL SUN & INTERIOR CORE LIGHTS)
+      // =========================================================================
+      const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.78);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.95);
+      dirLight.position.set(120, 220, 140);
+      scene.add(dirLight);
+
+      const fillLight = new THREE.DirectionalLight(0x38bdf8, 0.45);
+      fillLight.position.set(-140, 90, -110);
+      scene.add(fillLight);
+
+      // =========================================================================
+      // 3. POD DEFINITIONS ACROSS 4 CONTINUOUS BIOMES (SPACING = 118m FOR WIDE 56m DOMES)
+      // =========================================================================
+      const PODS = [
+        {
+          id: 'roca',
+          name: '1. Pod Roca (Micropilotes)',
+          subtitle: '3 Garajes (517 plazas) + 9 Niveles Viviendas (Pasillos 2m)',
+          x: -177,
+          garageLevels: 3, // 0.0m, +3.2m, +6.4m (~517 plazas/Pod, ratio 2.65/vivienda)
+          totalFloors: 12, // 3 garage + 9 residential = 12 stepped levels (0m to 38.4m)
+          ledColor: new THREE.Color(0xf97316),
+          biomeType: 'rock'
+        },
+        {
+          id: 'arena',
+          name: '2. Pod Arena (Losa Flotante)',
+          subtitle: 'Losa celular compensada sobre dunas áridas',
+          x: -59,
+          garageLevels: 3,
+          totalFloors: 12,
+          ledColor: new THREE.Color(0xfacc15),
+          biomeType: 'sand'
+        },
+        {
+          id: 'lago',
+          name: '3. Pod Lago (Pilotes Lacustres)',
+          subtitle: 'Plataforma hídrica con intercambio geotérmico',
+          x: 59,
+          garageLevels: 3,
+          totalFloors: 12,
+          ledColor: new THREE.Color(0x10b981),
+          biomeType: 'lake'
+        },
+        {
+          id: 'mar',
+          name: '4. Pod Mar (Plataforma & Desalinizadora)',
+          subtitle: '4 niveles base/logística + 9 niveles viviendas + desalinizadora',
+          x: 177,
+          garageLevels: 4, // Extra marine/desalination service level
+          totalFloors: 13,
+          ledColor: new THREE.Color(0x06b6d4),
+          biomeType: 'sea'
+        }
+      ];
+
+      // Core Architectural Constants (Metric 1:1 — Expanded Base for 3 Garage Levels)
+      const FLOOR_H = 3.2;          // 3.2m floor-to-floor height
+      const BASE_OUTER_R = 49.0;    // Expanded 49.0m outer terrace radius at Y=0.0m
+      const RADIAL_STEP = 2.15;     // Uniform -2.15m inward step EVERY floor from Y=0 to top
+      const GARDEN_W = 4.0;         // Full 4.0m wide open-to-sky perimeter garden bed on EVERY floor
+      const WALKWAY_W = 3.2;        // 3.2m continuous barrier-free promenade / e-scooter lane
+      const POND_R = 14.0;          // 14m radius central biological carp pond
+      const DOME_R = 56.5;          // 56.5m base radius 100% transparent ETFE dome
+      const DOME_H = 51.0;          // 51.0m dome apex height
+
+      // =========================================================================
+      // 4. CONTINUOUS 4-BIOME TERRAIN & SUBTERRANEAN INFRASTRUCTURE
+      // =========================================================================
+      const terrainGroup = new THREE.Group();
+      scene.add(terrainGroup);
+
+      const groundGeo = new THREE.PlaneGeometry(560, 240, 140, 52);
+      groundGeo.rotateX(-Math.PI / 2);
+      const posAttr = groundGeo.attributes.position;
+      const colors = new Float32Array(posAttr.count * 3);
+
+      const colRock = new THREE.Color(0x334155);
+      const colSand = new THREE.Color(0xb45309);
+      const colLakeBed = new THREE.Color(0x0f766e);
+      const colSeaBed = new THREE.Color(0x0c4a6e);
+
+      for (let i = 0; i < posAttr.count; i++) {
+        const vx = posAttr.getX(i);
+        const vz = posAttr.getZ(i);
+
+        let distToNearestPod = 999;
+        for (let p = 0; p < PODS.length; p++) {
+          const d = Math.hypot(vx - PODS[p].x, vz);
+          if (d < distToNearestPod) distToNearestPod = d;
+        }
+        const flattenMask = THREE.MathUtils.smoothstep(distToNearestPod, 56, 76);
+
+        let y = 0;
+        const c = new THREE.Color();
+
+        if (vx < -118) {
+          const crag = (Math.sin(vx * 0.08) * Math.cos(vz * 0.08) + Math.sin(vx * 0.19 + vz * 0.15) * 0.5) * 11;
+          y = Math.max(-1.5, crag) * flattenMask - 0.35;
+          c.copy(colRock);
+        } else if (vx < 0) {
+          const t = (vx + 118) / 118;
+          const dune = (Math.sin(vx * 0.06 + vz * 0.04) * 3.8 + Math.cos(vz * 0.09) * 1.5) * flattenMask;
+          y = dune - 0.35;
+          c.copy(colRock).lerp(colSand, THREE.MathUtils.smoothstep(t, 0.0, 0.25));
+        } else if (vx < 118) {
+          const t = vx / 118;
+          y = -2.8 * flattenMask - 0.35;
+          c.copy(colSand).lerp(colLakeBed, THREE.MathUtils.smoothstep(t, 0.0, 0.2));
+        } else {
+          const t = (vx - 118) / 162;
+          y = (-3.5 - t * 9.0) * flattenMask - 0.4;
+          c.copy(colLakeBed).lerp(colSeaBed, THREE.MathUtils.smoothstep(t, 0.0, 0.2));
+        }
+
+        posAttr.setY(i, y);
+        colors[i * 3] = c.r;
+        colors[i * 3 + 1] = c.g;
+        colors[i * 3 + 2] = c.b;
+      }
+      groundGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      groundGeo.computeVertexNormals();
+
+      const terrainMesh = new THREE.Mesh(
+        groundGeo,
+        new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.08 })
+      );
+      terrainGroup.add(terrainMesh);
+
+      const waterGeo = new THREE.PlaneGeometry(285, 238, 48, 24);
+      waterGeo.rotateX(-Math.PI / 2);
+      const waterMat = new THREE.MeshStandardMaterial({
+        color: 0x0284c7,
+        emissive: 0x0369a1,
+        emissiveIntensity: 0.22,
+        roughness: 0.15,
+        metalness: 0.75,
+        transparent: true,
+        opacity: 0.82
+      });
+      const exteriorWater = new THREE.Mesh(waterGeo, waterMat);
+      exteriorWater.position.set(142.5, -0.45, 0);
+      terrainGroup.add(exteriorWater);
+
+      const conduitMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.65,
+        roughness: 0.25,
+        metalness: 0.8
+      });
+      const mainPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 365, 12), conduitMat);
+      mainPipe.rotation.z = Math.PI / 2;
+      mainPipe.position.set(0, -3.2, 0);
+      terrainGroup.add(mainPipe);
+
+      // =========================================================================
+      // 5. COLLECT INSTANCED DATA (INCLUDING 2m CORRIDORS BETWEEN APARTMENTS!)
+      // =========================================================================
+      const slabTransforms = [];      // Stepped floor slabs (3 garage + 9 residential)
+      const gardenTransforms = [];    // 4m wide open-to-sky garden beds on EVERY floor
+      const corridor2mTransforms = [];// 2m wide radial landscaped corridors separating apartments!
+      const treeTransforms = [];      // Trees planted on EVERY floor (including 3 garage levels!)
+      const mirrorColTransforms = []; // Reflective mirror-film structural columns
+      const wallTransforms = [];      // Polychromatic sliding walls (1.2-1.5m wide)
+      const ledRingTransforms = [];   // Up/Down structural LED perimeter rings
+
+      const polyColors = [
+        new THREE.Color(0xf43f5e),
+        new THREE.Color(0xf59e0b),
+        new THREE.Color(0x10b981),
+        new THREE.Color(0x06b6d4),
+        new THREE.Color(0x8b5cf6),
+        new THREE.Color(0xec4899),
+        new THREE.Color(0xeab308)
+      ];
+
+      const mirrorMat = new THREE.MeshStandardMaterial({
+        color: 0xe2e8f0,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.14,
+        roughness: 0.12,
+        metalness: 0.92
+      });
+
+      const domeMat = new THREE.MeshPhysicalMaterial({
+        color: 0xbae6fd,
+        emissive: 0x0284c7,
+        emissiveIntensity: 0.06,
+        transparent: true,
+        opacity: 0.18,
+        roughness: 0.08,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+
+      const rayMat = new THREE.MeshBasicMaterial({
+        color: 0xfef08a,
+        transparent: true,
+        opacity: 0.24,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+
+      // Mobile Solar Tracker Array Material (Deep monocrystalline blue-black with gold busbars)
+      const pvCellMat = new THREE.MeshStandardMaterial({
+        color: 0x0f172a,
+        emissive: 0x1d4ed8,
+        emissiveIntensity: 0.35,
+        roughness: 0.18,
+        metalness: 0.88,
+        side: THREE.DoubleSide
+      });
+
+      const domeGroup = new THREE.Group();
+      const ledDiagridGroup = new THREE.Group();
+      const raysGroup = new THREE.Group();
+      const solarTrackers = [];
+      const mastSprays = [];
+      const koiList = [];
+
+      scene.add(domeGroup);
+      scene.add(ledDiagridGroup);
+      scene.add(raysGroup);
+
+      // Build each of the 4 Pods
+      PODS.forEach((pod, pIdx) => {
+        const podGroup = new THREE.Group();
+        podGroup.position.set(pod.x, 0, 0);
+        scene.add(podGroup);
+
+        // --- A. Biome-Specific Foundation ---
+        const foundMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7, metalness: 0.4 });
+        if (pod.biomeType === 'rock') {
+          for (let i = 0; i < 18; i++) {
+            const ang = (i / 18) * Math.PI * 2;
+            const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.55, 10, 8), foundMat);
+            pile.position.set(Math.cos(ang) * 45, -5.0, Math.sin(ang) * 45);
+            podGroup.add(pile);
+          }
+        } else if (pod.biomeType === 'sand') {
+          const raft = new THREE.Mesh(new THREE.CylinderGeometry(50.5, 51.5, 2.4, 36), foundMat);
+          raft.position.y = -1.2;
+          podGroup.add(raft);
+        } else if (pod.biomeType === 'lake') {
+          for (let i = 0; i < 22; i++) {
+            const ang = (i / 22) * Math.PI * 2;
+            const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 12, 8), foundMat);
+            pile.position.set(Math.cos(ang) * 47, -6.0, Math.sin(ang) * 47);
+            podGroup.add(pile);
+          }
+        } else if (pod.biomeType === 'sea') {
+          for (let i = 0; i < 26; i++) {
+            const ang = (i / 26) * Math.PI * 2;
+            const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 16, 8), foundMat);
+            pile.position.set(Math.cos(ang) * 48, -8.0, Math.sin(ang) * 48);
+            podGroup.add(pile);
+          }
+          const desalUnit = new THREE.Mesh(
+            new THREE.CylinderGeometry(19, 19, 3.6, 24),
+            new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x06b6d4, emissiveIntensity: 0.35, metalness: 0.7, roughness: 0.25 })
+          );
+          desalUnit.position.y = -2.2;
+          podGroup.add(desalUnit);
+        }
+
+        // --- B. Central Reflective Carp Pond & Faceted Hydraulic Prism Mast ---
+        const pondMesh = new THREE.Mesh(
+          new THREE.CircleGeometry(POND_R, 36),
+          new THREE.MeshStandardMaterial({
+            color: 0x0ea5e9,
+            emissive: 0x0284c7,
+            emissiveIntensity: 0.3,
+            roughness: 0.08,
+            metalness: 0.85
+          })
+        );
+        pondMesh.rotation.x = -Math.PI / 2;
+        pondMesh.position.y = 0.15;
+        podGroup.add(pondMesh);
+
+        const pondRim = new THREE.Mesh(new THREE.TorusGeometry(POND_R, 0.45, 8, 36), mirrorMat);
+        pondRim.rotation.x = Math.PI / 2;
+        pondRim.position.y = 0.35;
+        podGroup.add(pondRim);
+
+        const mastGeo = new THREE.CylinderGeometry(0.95, 2.3, DOME_H, 8, 12);
+        const mastMesh = new THREE.Mesh(mastGeo, mirrorMat);
+        mastMesh.position.y = DOME_H / 2;
+        podGroup.add(mastMesh);
+
+        const sprayRing = new THREE.Mesh(
+          new THREE.TorusGeometry(3.4, 0.18, 8, 24),
+          new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.65 })
+        );
+        sprayRing.rotation.x = Math.PI / 2;
+        sprayRing.position.y = DOME_H - 1.5;
+        podGroup.add(sprayRing);
+        mastSprays.push(sprayRing);
+
+        for (let k = 0; k < 6; k++) {
+          const koi = new THREE.Mesh(
+            new THREE.ConeGeometry(0.26, 1.0, 6),
+            new THREE.MeshStandardMaterial({ color: k % 2 === 0 ? 0xf97316 : 0xfef08a, emissive: 0xea580c, emissiveIntensity: 0.3 })
+          );
+          koi.rotation.z = Math.PI / 2;
+          const r = 4.5 + (k % 3) * 2.8;
+          const a = (k / 6) * Math.PI * 2;
+          koi.position.set(Math.cos(a) * r, 0.25, Math.sin(a) * r);
+          podGroup.add(koi);
+          koiList.push({ mesh: koi, r, angle: a, speed: 0.35 + (k % 3) * 0.12 });
+        }
+
+        // --- C. 12-LEVEL CONTINUOUS STEPPED CONE FLOORS (3 GARAGE LEVELS + 9 RESIDENTIAL) ---
+        for (let f = 0; f < pod.totalFloors; f++) {
+          const y = f * FLOOR_H;
+          const outerR = BASE_OUTER_R - f * RADIAL_STEP;
+          const gardenInnerR = outerR - GARDEN_W;       // 4.0m wide open-to-sky perimeter garden bed
+          const walkwayInnerR = gardenInnerR - WALKWAY_W; // 3.2m wide continuous promenade
+          const isGarage = f < pod.garageLevels;
+
+          // 1) Reflective Floor Slab
+          slabTransforms.push({
+            x: pod.x,
+            y: y + 0.18,
+            z: 0,
+            outerR: outerR,
+            innerR: POND_R + 1.2,
+            isGarage
+          });
+
+          // 2) Full 4.0m Wide Open-to-Sky Perimeter Garden Bed on EVERY floor (all 3 garages + 9 residential)
+          gardenTransforms.push({
+            x: pod.x,
+            y: y + 0.42,
+            z: 0,
+            outerR: outerR - 0.15,
+            innerR: gardenInnerR
+          });
+
+          // 3) Up/Down Structural LED Edge Ring
+          ledRingTransforms.push({
+            x: pod.x,
+            y: y + 0.35,
+            z: 0,
+            radius: outerR,
+            podIdx: pIdx
+          });
+
+          // 4) Perimeter Trees on ALL 12 Levels (including 0.0m, +3.2m & +6.4m Garages!)
+          const treeCount = Math.max(10, Math.round((outerR * 2 * Math.PI) / 14.5));
+          const treeR = outerR - GARDEN_W * 0.5;
+          for (let t = 0; t < treeCount; t++) {
+            const ang = (t / treeCount) * Math.PI * 2 + f * 0.25;
+            treeTransforms.push({
+              x: pod.x + Math.cos(ang) * treeR,
+              y: y + 0.55,
+              z: Math.sin(ang) * treeR,
+              scale: isGarage ? 0.92 : 0.85
+            });
+          }
+
+          // 5) Interior Structure: 3-Level Mirrored Garages OR Apartments with 2m Landscaped Corridors
+          const facadeR = walkwayInnerR;
+          if (isGarage) {
+            // Direct Road Access Ramps on all 3 garage levels (0.0m, +3.2m, +6.4m)
+            const dirZ = f % 2 === 0 ? 1 : -1;
+            const rampLen = 13 + f * 5.5;
+            const roadRamp = new THREE.Mesh(
+              new THREE.BoxGeometry(6.8, 0.35, rampLen),
+              mirrorMat
+            );
+            roadRamp.position.set(0, y * 0.5 + 0.15, dirZ * (outerR + rampLen * 0.42));
+            roadRamp.rotation.x = dirZ * Math.atan2(y + 0.2, rampLen);
+            podGroup.add(roadRamp);
+
+            // Reflective Mirror-Film Columns
+            const colCount = 18;
+            for (let c = 0; c < colCount; c++) {
+              const ang = (c / colCount) * Math.PI * 2;
+              mirrorColTransforms.push({
+                x: pod.x + Math.cos(ang) * (facadeR - 1.5),
+                y: y + FLOOR_H * 0.5,
+                z: Math.sin(ang) * (facadeR - 1.5)
+              });
+            }
+          } else {
+            // Residential Apartments (60 m² each) SEPARATED BY 2.0m RADIAL LANDSCAPED CORRIDORS!
+            // Each unit spans ~8.5m of arc + 2.0m corridor = ~10.5m pitch
+            const unitCount = Math.max(14, Math.round((facadeR * 2 * Math.PI) / 10.5));
+            const unitArcAngle = (Math.PI * 2) / unitCount;
+            const corridorAngle = 2.0 / facadeR; // Exact 2.0m width at facade radius!
+
+            for (let u = 0; u < unitCount; u++) {
+              const unitStartAng = u * unitArcAngle + f * 0.14;
+              const corridorCenterAng = unitStartAng + unitArcAngle - corridorAngle * 0.5;
+
+              // Add 2.0m wide radial landscaped & mirrored corridor connecting inner ring to outer 4m garden!
+              const radialMidR = (facadeR + POND_R + 2.0) * 0.5;
+              const radialLen = Math.max(4.0, facadeR - (POND_R + 2.0));
+              corridor2mTransforms.push({
+                x: pod.x + Math.cos(corridorCenterAng) * radialMidR,
+                y: y + 0.44,
+                z: Math.sin(corridorCenterAng) * radialMidR,
+                angle: corridorCenterAng,
+                length: radialLen
+              });
+
+              // Leave lateral passage openings at tangential connections on lower residential floors
+              const isLateralOpening = (f <= pod.garageLevels + 2) && (Math.abs(Math.sin(unitStartAng)) < 0.22);
+              if (isLateralOpening) continue;
+
+              // Place 4 polychromatic sliding wall modules (1.4m each) across the apartment's ~8.5m frontage
+              const panelsPerUnit = 4;
+              const usableArc = unitArcAngle - corridorAngle;
+              for (let p = 0; p < panelsPerUnit; p++) {
+                const ang = unitStartAng + ((p + 0.5) / panelsPerUnit) * usableArc;
+                wallTransforms.push({
+                  cx: pod.x,
+                  cz: 0,
+                  radius: facadeR,
+                  baseAngle: ang,
+                  y: y + FLOOR_H * 0.48,
+                  colorIndex: (u * 2 + p + f + pIdx) % polyColors.length,
+                  slideDir: p % 2 === 0 ? 1 : -1
+                });
+              }
+            }
+          }
+        }
+
+        // --- D. 100% TRANSPARENT ETFE DOME + RAIL-MOUNTED MOBILE SOLAR TRACKER ARRAY ---
+        const domeGeo = new THREE.SphereGeometry(DOME_R, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.5);
+        domeGeo.scale(1, DOME_H / DOME_R, 1);
+        const domeMesh = new THREE.Mesh(domeGeo, domeMat);
+        podGroup.add(domeMesh);
+
+        // Structural LED Diagrid Ribs (Rails for the mobile solar panels)
+        const ribMat = new THREE.MeshBasicMaterial({ color: pod.ledColor });
+        const meridianCount = 16;
+        for (let r = 0; r < meridianCount; r++) {
+          const ang = (r / meridianCount) * Math.PI * 2;
+          const pts = [];
+          for (let s = 0; s <= 12; s++) {
+            const phi = (s / 12) * (Math.PI * 0.5);
+            const rr = Math.cos(phi) * (DOME_R + 0.15);
+            const yy = Math.sin(phi) * (DOME_H + 0.15);
+            pts.push(new THREE.Vector3(Math.cos(ang) * rr, yy, Math.sin(ang) * rr));
+          }
+          const curve = new THREE.CatmullRomCurve3(pts);
+          const ribMesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.16, 5, false), ribMat);
+          ribMesh.position.x = pod.x;
+          ledDiagridGroup.add(ribMesh);
+        }
+
+        // Mobile Solar Sail / Articulated PV Array gliding along dome rails following the Sun!
+        const pvSailGroup = new THREE.Group();
+        const sailRows = 3;
+        const sailCols = 7;
+        const panelGeo = new THREE.BoxGeometry(3.4, 0.18, 2.2);
+        const frameMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+        for (let sr = 0; sr < sailRows; sr++) {
+          for (let sc = 0; sc < sailCols; sc++) {
+            const pMesh = new THREE.Mesh(panelGeo, pvCellMat);
+            const localPhi = 0.42 + sr * 0.13; // Elevation arc along dome ribs
+            const localTheta = (sc - (sailCols - 1) * 0.5) * 0.14; // Azimuth span (~55 deg solar sail)
+
+            const rr = Math.cos(localPhi) * (DOME_R + 0.75);
+            const yy = Math.sin(localPhi) * (DOME_H + 0.75);
+            pMesh.position.set(Math.cos(localTheta) * rr, yy, Math.sin(localTheta) * rr);
+            pMesh.lookAt(0, 0, 0);
+            pMesh.rotateX(Math.PI / 2);
+
+            // Thin glowing rail guide bar
+            const railBar = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.24, 0.14), frameMat);
+            pMesh.add(railBar);
+
+            pvSailGroup.add(pMesh);
+          }
+        }
+        podGroup.add(pvSailGroup);
+        solarTrackers.push(pvSailGroup);
+
+        // --- E. AI OPTICAL LIGHT BOUNCE RAYS (DOME -> CENTRAL MAST -> GARAGE GARDENS) ---
+        for (let b = 0; b < 6; b++) {
+          const ang = (b / 6) * Math.PI * 2 + 0.3;
+          const pTop = new THREE.Vector3(pod.x + Math.cos(ang) * 28, DOME_H * 0.86, Math.sin(ang) * 28);
+          const pMast = new THREE.Vector3(pod.x + Math.cos(ang) * 1.9, 19 + (b % 3) * 5, Math.sin(ang) * 1.9);
+          const pGarageGarden = new THREE.Vector3(pod.x + Math.cos(ang) * (BASE_OUTER_R - 2.0), 1.5, Math.sin(ang) * (BASE_OUTER_R - 2.0));
+
+          const rayCurve = new THREE.CatmullRomCurve3([pTop, pMast, pGarageGarden]);
+          const rayMesh = new THREE.Mesh(new THREE.TubeGeometry(rayCurve, 16, 0.28, 5, false), rayMat);
+          raysGroup.add(rayMesh);
+        }
+      });
+
+      // =========================================================================
+      // 6. TANGENTIAL LATERAL PASSAGES (HUECOS LATERALES ENTRE PODS)
+      // =========================================================================
+      const bridgeConnections = [-118, 0, 118];
+      bridgeConnections.forEach((bx, idx) => {
+        const archMat = new THREE.MeshBasicMaterial({ color: PODS[idx].ledColor });
+        for (let side = -1; side <= 1; side += 2) {
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(9.8, 0.28, 6, 20, Math.PI), archMat);
+          arch.position.set(bx, 0.5, side * 14);
+          ledDiagridGroup.add(arch);
+        }
+        const plaza = new THREE.Mesh(new THREE.BoxGeometry(16, 0.4, 28), mirrorMat);
+        plaza.position.set(bx, 0.2, 0);
+        scene.add(plaza);
+      });
+
+      // =========================================================================
+      // 7. BUILD INSTANCED MESHES FOR OPTIMAL MOBILE PERFORMANCE
+      // =========================================================================
+      const dummy = new THREE.Object3D();
+
+      // A. Stepped Floor Slabs
+      const unitSlabGeo = new THREE.CylinderGeometry(1, 1, 0.36, 40);
+      const instSlabs = new THREE.InstancedMesh(unitSlabGeo, mirrorMat, slabTransforms.length);
+      slabTransforms.forEach((st, i) => {
+        dummy.position.set(st.x, st.y, st.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(st.outerR, 1, st.outerR);
+        dummy.updateMatrix();
+        instSlabs.setMatrixAt(i, dummy.matrix);
+      });
+      scene.add(instSlabs);
+
+      // B. 4.0m Wide Open-to-Sky Perimeter Garden Rings on ALL 12 Floors
+      const ringShape = new THREE.Shape();
+      ringShape.absarc(0, 0, 1.0, 0, Math.PI * 2, false);
+      const holePath = new THREE.Path();
+      holePath.absarc(0, 0, 0.90, 0, Math.PI * 2, true);
+      ringShape.holes.push(holePath);
+      const unitGardenGeo = new THREE.ExtrudeGeometry(ringShape, { depth: 0.48, bevelEnabled: false, curveSegments: 36 });
+      unitGardenGeo.rotateX(Math.PI / 2);
+
+      const gardenMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85, metalness: 0.05 });
+      const instGardens = new THREE.InstancedMesh(unitGardenGeo, gardenMat, gardenTransforms.length);
+      gardenTransforms.forEach((gt, i) => {
+        dummy.position.set(gt.x, gt.y + 0.35, gt.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(gt.outerR, 1, gt.outerR);
+        dummy.updateMatrix();
+        instGardens.setMatrixAt(i, dummy.matrix);
+      });
+      scene.add(instGardens);
+
+      // C. 2.0m Wide Radial Landscaped Corridors Between Apartments
+      const corridorGeo = new THREE.BoxGeometry(1.0, 0.24, 2.0); // Exact 2.0m width!
+      const corridorMat = new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        emissive: 0x059669,
+        emissiveIntensity: 0.25,
+        roughness: 0.65
+      });
+      const instCorridors = new THREE.InstancedMesh(corridorGeo, corridorMat, corridor2mTransforms.length);
+      corridor2mTransforms.forEach((ct, i) => {
+        dummy.position.set(ct.x, ct.y, ct.z);
+        dummy.rotation.set(0, -ct.angle, 0);
+        dummy.scale.set(ct.length, 1, 1);
+        dummy.updateMatrix();
+        instCorridors.setMatrixAt(i, dummy.matrix);
+      });
+      scene.add(instCorridors);
+
+      // D. Perimeter Trees on ALL 12 Levels (3 Garages + 9 Residential)
+      const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 1.9, 6);
+      trunkGeo.translate(0, 0.95, 0);
+      const crownGeo = new THREE.DodecahedronGeometry(1.45, 1);
+      crownGeo.translate(0, 2.55, 0);
+
+      const instTrunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 }), treeTransforms.length);
+      const instCrowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.75 }), treeTransforms.length);
+
+      treeTransforms.forEach((tt, i) => {
+        dummy.position.set(tt.x, tt.y, tt.z);
+        dummy.rotation.set(0, i * 0.7, 0);
+        dummy.scale.setScalar(tt.scale);
+        dummy.updateMatrix();
+        instTrunks.setMatrixAt(i, dummy.matrix);
+        instCrowns.setMatrixAt(i, dummy.matrix);
+      });
+      scene.add(instTrunks);
+      scene.add(instCrowns);
+
+      // E. Reflective Mirror Garage Columns
+      const colGeo = new THREE.CylinderGeometry(0.45, 0.45, FLOOR_H, 8);
+      const instCols = new THREE.InstancedMesh(colGeo, mirrorMat, mirrorColTransforms.length);
+      mirrorColTransforms.forEach((ct, i) => {
+        dummy.position.set(ct.x, ct.y, ct.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        instCols.setMatrixAt(i, dummy.matrix);
+      });
+      scene.add(instCols);
+
+      // F. Up/Down Structural LED Perimeter Rings
+      const unitLedRingGeo = new THREE.TorusGeometry(1, 0.012, 6, 40);
+      unitLedRingGeo.rotateX(Math.PI / 2);
+      const ledRingMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const instLedRings = new THREE.InstancedMesh(unitLedRingGeo, ledRingMat, ledRingTransforms.length);
+      ledRingTransforms.forEach((lt, i) => {
+        dummy.position.set(lt.x, lt.y, lt.z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(lt.radius, 1, lt.radius);
+        dummy.updateMatrix();
+        instLedRings.setMatrixAt(i, dummy.matrix);
+        instLedRings.setColorAt(i, PODS[lt.podIdx].ledColor);
+      });
+      instLedRings.instanceColor.needsUpdate = true;
+      ledDiagridGroup.add(instLedRings);
+
+      // G. Polychromatic Sliding Wall Panels (Separated by 2.0m Radial Corridors)
+      const wallGeo = new THREE.BoxGeometry(1.4, 2.5, 0.22);
+      const wallMat = new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.25 });
+      const instWalls = new THREE.InstancedMesh(wallGeo, wallMat, wallTransforms.length);
+      wallTransforms.forEach((wt, i) => {
+        instWalls.setColorAt(i, polyColors[wt.colorIndex]);
+      });
+      instWalls.instanceColor.needsUpdate = true;
+      scene.add(instWalls);
+
+      function updateSlidingWalls(openRatio) {
+        const slideOffsetAngle = openRatio * 0.032; // Stays clear of the 2m radial corridors!
+        wallTransforms.forEach((wt, i) => {
+          const ang = wt.baseAngle + wt.slideDir * slideOffsetAngle;
+          dummy.position.set(
+            wt.cx + Math.cos(ang) * wt.radius,
+            wt.y,
+            wt.cz + Math.sin(ang) * wt.radius
+          );
+          dummy.rotation.set(0, -ang + Math.PI / 2, 0);
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          instWalls.setMatrixAt(i, dummy.matrix);
+        });
+        instWalls.instanceMatrix.needsUpdate = true;
+      }
+      updateSlidingWalls(0.55);
+
+      // =========================================================================
+      // 8. SMART NON-OVERLAPPING FLOATING LABELS
+      // =========================================================================
+      const labelsLayer = document.getElementById('labels-layer');
+      const labelAnchors = [
+        { pos: new THREE.Vector3(-177, 54, 0), title: '1. Roca', tag: '517 Plazas • 195 Viv.', color: 'border-orange-400/50 text-orange-300' },
+        { pos: new THREE.Vector3(-59, 54, 0), title: '2. Arena', tag: 'Losa Flotante', color: 'border-amber-400/50 text-amber-300' },
+        { pos: new THREE.Vector3(59, 54, 0), title: '3. Lago', tag: 'Pilotes Lacustres', color: 'border-emerald-400/50 text-emerald-300' },
+        { pos: new THREE.Vector3(177, 54, 0), title: '4. Mar', tag: 'Desalinizadora', color: 'border-cyan-400/50 text-cyan-300' }
+      ];
+
+      const labelEls = labelAnchors.map((item) => {
+        const el = document.createElement('div');
+        el.className = `pod-label glass-panel rounded-full px-2.5 py-1 text-[10px] sm:text-xs font-semibold shadow-lg border ${item.color}`;
+        el.innerHTML = `<span class="text-white">${item.title}</span> <span class="opacity-90">${item.tag}</span>`;
+        labelsLayer.appendChild(el);
+        return { el, pos: item.pos };
+      });
+
+      let showLabels = true;
+      const tempV = new THREE.Vector3();
+
+      function updateSmartLabels() {
+        if (!showLabels) {
+          labelEls.forEach((l) => (l.el.style.opacity = '0'));
+          return;
+        }
+        const placedBoxes = [];
+        labelEls.forEach((item) => {
+          tempV.copy(item.pos).project(camera);
+          const dist = camera.position.distanceTo(item.pos);
+          if (tempV.z > 1 || dist > 520) {
+            item.el.style.opacity = '0';
+            return;
+          }
+          const sx = (tempV.x * 0.5 + 0.5) * window.innerWidth;
+          const sy = (-(tempV.y * 0.5) + 0.5) * window.innerHeight;
+
+          const overlaps = placedBoxes.some((b) => Math.abs(b.x - sx) < 96 && Math.abs(b.y - sy) < 28);
+          if (overlaps) {
+            item.el.style.opacity = '0';
+          } else {
+            placedBoxes.push({ x: sx, y: sy });
+            item.el.style.left = `${sx}px`;
+            item.el.style.top = `${sy}px`;
+            item.el.style.opacity = '1';
+          }
+        });
+      }
+
+      // =========================================================================
+      // 9. CAMERA PRESETS & FIRST-PERSON WALK MODE
+      // =========================================================================
+      let camGoalPos = null;
+      let camGoalTarget = null;
+      let walkMode = false;
+      let walkPodX = -177;
+      let walkFloor = 3; // Starts at first residential floor (+9.6m) overlooking 2m corridors & 3 garage garden terraces!
+      let walkAngle = 0.4;
+
+      function focusBiome(biomeKey) {
+        walkMode = false;
+        document.getElementById('walk-hud').classList.add('hidden');
+        controls.enabled = true;
+
+        document.querySelectorAll('.biome-btn').forEach((btn) => {
+          const active = btn.dataset.biome === biomeKey;
+          btn.className = btn.className.replace(/bg-sky-500 text-slate-950 font-semibold|text-slate-200 hover:bg-slate-800\/80 font-medium/g, '');
+          if (active) {
+            btn.classList.add('bg-sky-500', 'text-slate-950', 'font-semibold');
+          } else {
+            btn.classList.add('text-slate-200', 'font-medium');
+          }
+        });
+
+        if (biomeKey === 'all') {
+          camGoalTarget = new THREE.Vector3(0, 19, 0);
+          camGoalPos = new THREE.Vector3(0, 125, isMobile ? 360 : 295);
+        } else {
+          const pod = PODS.find((p) => p.id === biomeKey);
+          if (pod) {
+            walkPodX = pod.x;
+            camGoalTarget = new THREE.Vector3(pod.x, 19, 0);
+            camGoalPos = new THREE.Vector3(pod.x + 30, 60, isMobile ? 112 : 94);
+          }
+        }
+      }
+
+      document.querySelectorAll('.biome-btn').forEach((btn) => {
+        btn.addEventListener('click', () => focusBiome(btn.dataset.biome));
+      });
+
+      function updateWalkCamera() {
+        const y = walkFloor * FLOOR_H + 1.75;
+        const outerR = BASE_OUTER_R - walkFloor * RADIAL_STEP;
+        const r = outerR - GARDEN_W - WALKWAY_W * 0.5;
+        const cx = walkPodX + Math.cos(walkAngle) * r;
+        const cz = Math.sin(walkAngle) * r;
+        const lookAng = walkAngle + 0.28;
+        const lx = walkPodX + Math.cos(lookAng) * (r - 1.5);
+        const lz = Math.sin(lookAng) * (r - 1.5);
+
+        const roleLabel = walkFloor < 3 ? `Garaje Jardín 4m (Cota ${(walkFloor * 3.2).toFixed(1)}m)` : `Viviendas + Pasillos 2m (Cota ${(walkFloor * 3.2).toFixed(1)}m)`;
+        document.getElementById('walk-level-tag').textContent = `Nivel ${walkFloor + 1}: ${roleLabel}`;
+
+        camera.position.set(cx, y, cz);
+        controls.target.set(lx, y + 0.6, lz);
+        camera.lookAt(controls.target);
+      }
+
+      document.getElementById('btn-walk-top').addEventListener('click', () => {
+        walkMode = !walkMode;
+        camGoalPos = null;
+        if (walkMode) {
+          document.getElementById('walk-hud').classList.remove('hidden');
+          updateWalkCamera();
+        } else {
+          document.getElementById('walk-hud').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('walk-up').addEventListener('click', () => {
+        walkFloor = Math.min(11, walkFloor + 1);
+        updateWalkCamera();
+      });
+      document.getElementById('walk-down').addEventListener('click', () => {
+        walkFloor = Math.max(0, walkFloor - 1);
+        updateWalkCamera();
+      });
+      document.getElementById('walk-exit').addEventListener('click', () => {
+        walkMode = false;
+        document.getElementById('walk-hud').classList.add('hidden');
+        focusBiome('all');
+      });
+
+      // =========================================================================
+      // 10. UI DRAWER, SOLAR TRACKER & METRICS MODAL CONTROLS
+      // =========================================================================
+      const drawer = document.getElementById('control-drawer');
+      const metricsModal = document.getElementById('metrics-modal');
+
+      document.getElementById('btn-toggle-drawer-mobile').addEventListener('click', () => {
+        metricsModal.classList.add('hidden');
+        drawer.classList.toggle('hidden');
+      });
+      document.getElementById('btn-toggle-drawer-desktop').addEventListener('click', () => {
+        metricsModal.classList.add('hidden');
+        drawer.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-drawer').addEventListener('click', () => drawer.classList.add('hidden'));
+
+      document.getElementById('btn-metrics-top').addEventListener('click', () => {
+        drawer.classList.add('hidden');
+        metricsModal.classList.toggle('hidden');
+      });
+      document.getElementById('btn-close-metrics').addEventListener('click', () => metricsModal.classList.add('hidden'));
+
+      // Mobile Solar Tracker Sail Control
+      let solarHour = 13.5;
+      let autoSunTrack = true;
+      const sliderSun = document.getElementById('slider-sun');
+      const sunVal = document.getElementById('sun-val');
+      const toggleSunAuto = document.getElementById('toggle-sun-auto');
+
+      function applySolarPosition(hour) {
+        const norm = (hour - 6) / 13; // 0 (06:00 East) -> 1 (19:00 West)
+        const azimuth = (norm - 0.5) * Math.PI * 1.15;
+        const hrs = Math.floor(hour);
+        const mins = hour % 1 >= 0.5 ? '30' : '00';
+        sunVal.textContent = `${String(hrs).padStart(2, '0')}:${mins}${autoSunTrack ? ' (Auto IA)' : ''}`;
+
+        solarTrackers.forEach((sail) => {
+          sail.rotation.y = azimuth;
+        });
+
+        // Update sun directional light angle coherently
+        dirLight.position.set(Math.sin(azimuth) * 180, 140 + Math.cos(azimuth) * 90, 130);
+      }
+      applySolarPosition(solarHour);
+
+      sliderSun.addEventListener('input', (e) => {
+        autoSunTrack = false;
+        toggleSunAuto.checked = false;
+        solarHour = parseFloat(e.target.value);
+        applySolarPosition(solarHour);
+      });
+
+      toggleSunAuto.addEventListener('change', (e) => {
+        autoSunTrack = e.target.checked;
+        applySolarPosition(solarHour);
+      });
+
+      // Lighting Atmosphere Presets
+      document.querySelectorAll('.light-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.light-btn').forEach((b) => {
+            b.classList.remove('bg-indigo-500', 'text-white', 'font-semibold');
+            b.classList.add('bg-slate-800/80', 'text-slate-200');
+          });
+          btn.classList.remove('bg-slate-800/80', 'text-slate-200');
+          btn.classList.add('bg-indigo-500', 'text-white', 'font-semibold');
+
+          const mode = btn.dataset.light;
+          if (mode === 'night') {
+            scene.background.setHex(0x050914);
+            scene.fog.color.setHex(0x050914);
+            hemiLight.intensity = 0.78;
+            dirLight.intensity = 0.85;
+            dirLight.color.setHex(0x93c5fd);
+            rayMat.opacity = 0.24;
+          } else if (mode === 'cloudy') {
+            scene.background.setHex(0x475569);
+            scene.fog.color.setHex(0x475569);
+            hemiLight.intensity = 1.45;
+            dirLight.intensity = 0.75;
+            dirLight.color.setHex(0xe2e8f0);
+            rayMat.opacity = 0.42;
+          } else if (mode === 'day') {
+            scene.background.setHex(0x38bdf8);
+            scene.fog.color.setHex(0x7dd3fc);
+            hemiLight.intensity = 1.5;
+            dirLight.intensity = 1.85;
+            dirLight.color.setHex(0xfffbeb);
+            rayMat.opacity = 0.30;
+          } else if (mode === 'sunset') {
+            scene.background.setHex(0x2e1035);
+            scene.fog.color.setHex(0x4c1d4b);
+            hemiLight.intensity = 1.05;
+            dirLight.intensity = 1.45;
+            dirLight.color.setHex(0xfb923c);
+            rayMat.opacity = 0.32;
+          }
+        });
+      });
+
+      // LED Palette Switcher
+      document.querySelectorAll('.palette-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.palette-btn').forEach((b) => {
+            b.classList.remove('bg-sky-500', 'text-slate-950', 'font-semibold');
+            b.classList.add('bg-slate-800/80', 'text-slate-200');
+          });
+          btn.classList.remove('bg-slate-800/80', 'text-slate-200');
+          btn.classList.add('bg-sky-500', 'text-slate-950', 'font-semibold');
+
+          const pal = btn.dataset.palette;
+          ledRingTransforms.forEach((lt, i) => {
+            const c = pal === 'biomes'
+              ? PODS[lt.podIdx].ledColor
+              : pal === 'aurora'
+                ? new THREE.Color(0x10b981)
+                : new THREE.Color(0xf59e0b);
+            instLedRings.setColorAt(i, c);
+          });
+          instLedRings.instanceColor.needsUpdate = true;
+        });
+      });
+
+      // Polychromatic Sliding Walls Slider
+      const sliderWalls = document.getElementById('slider-walls');
+      const wallsVal = document.getElementById('walls-val');
+      sliderWalls.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value, 10);
+        wallsVal.textContent = `${val}% Abierto`;
+        updateSlidingWalls(val / 100);
+      });
+
+      // Layer Toggles
+      document.getElementById('toggle-rays').addEventListener('change', (e) => (raysGroup.visible = e.target.checked));
+      document.getElementById('toggle-dome').addEventListener('change', (e) => (domeGroup.visible = e.target.checked));
+      document.getElementById('toggle-led').addEventListener('change', (e) => (ledDiagridGroup.visible = e.target.checked));
+      document.getElementById('toggle-labels').addEventListener('change', (e) => (showLabels = e.target.checked));
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // =========================================================================
+      // 11. ANIMATION LOOP
+      // =========================================================================
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const dt = clock.getDelta();
+        const elapsed = clock.getElapsedTime();
+
+        // Smooth AI Sun Tracking along dome rails when Auto IA is enabled
+        if (autoSunTrack) {
+          solarHour = 6.5 + ((Math.sin(elapsed * 0.14) + 1) * 0.5) * 12.0;
+          sliderSun.value = solarHour.toFixed(1);
+          applySolarPosition(solarHour);
+        }
+
+        if (camGoalPos && camGoalTarget && !walkMode) {
+          camera.position.lerp(camGoalPos, 0.08);
+          controls.target.lerp(camGoalTarget, 0.08);
+          if (camera.position.distanceTo(camGoalPos) < 0.8) {
+            camGoalPos = null;
+            camGoalTarget = null;
+          }
+        }
+
+        if (walkMode) {
+          walkAngle += dt * 0.14;
+          updateWalkCamera();
+        }
+
+        koiList.forEach((k) => {
+          k.angle += dt * k.speed;
+          k.mesh.position.x = Math.cos(k.angle) * k.r;
+          k.mesh.position.z = Math.sin(k.angle) * k.r;
+          k.mesh.rotation.y = -k.angle;
+        });
+
+        mastSprays.forEach((sp, idx) => {
+          const s = 1 + Math.sin(elapsed * 3.0 + idx) * 0.12;
+          sp.scale.set(s, s, 1);
+        });
+
+        controls.update();
+        updateSmartLabels();
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    };
+  </script>
+</body>
+</html>
+```
